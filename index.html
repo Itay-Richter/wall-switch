@@ -568,13 +568,16 @@
       return NAMES[cmd.split(":")[0]] || cmd;
     }
 
+    // "Stay awake" is on only while the device is not asleep (after a restart the old value stays on the broker).
+    function awakeModeOn() { return awakeUntilS > Date.now() / 1000 && devStatus !== "sleeping"; }
+
     // Runs every second: device status, "last seen", the waiting command, the countdown.
     function tick() {
       const now = Date.now() / 1000;
       const el = $("devStatus"), icon = $("statusIcon");
       const nextWake = seenS + sleepS;          // when it should wake up next
       let late = false;
-      const inAwakeMode = awakeUntilS > now;
+      const inAwakeMode = awakeModeOn();
       $("btnAwake").textContent = inAwakeMode ? "חזור לשינה" : "השאר ער 10 דקות (פקודות מיידיות)";
       icon.className = "status-icon";
       $("wakeBarWrap").hidden = true;
@@ -962,7 +965,7 @@
       refreshUpdateButton();
       send("update");
     });
-    $("btnAwake").addEventListener("click", () => send(awakeUntilS > Date.now() / 1000 ? "awake:0" : "awake:10"));
+    $("btnAwake").addEventListener("click", () => send(awakeModeOn() ? "awake:0" : "awake:10"));
     $("logout").addEventListener("click", () => {
       if (client) client.end(true);
       client = null;
