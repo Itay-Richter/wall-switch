@@ -568,8 +568,9 @@
       return NAMES[cmd.split(":")[0]] || cmd;
     }
 
-    // "Stay awake" is on only while the device is not asleep (after a restart the old value stays on the broker).
-    function awakeModeOn() { return awakeUntilS > Date.now() / 1000 && devStatus !== "sleeping"; }
+    // "Stay awake" counts only while the device is really awake: after a restart or a power cut
+    // the old value stays on the broker, but the status then says "sleeping" or "offline".
+    function awakeModeOn() { return awakeUntilS > Date.now() / 1000 && devStatus === "online"; }
 
     // Runs every second: device status, "last seen", the waiting command, the countdown.
     function tick() {
